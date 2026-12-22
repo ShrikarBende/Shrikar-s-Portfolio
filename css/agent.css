@@ -1,0 +1,397 @@
+:root { --ease-out: var(--ease, cubic-bezier(.16,1,.3,1)); --ink-strong: var(--title, #fff); --bg-card-hi: var(--bg-elev, #17171d); }
+/* ── Shrikar's Assistant chat agent ── */
+.agent-launcher {
+    position: fixed;
+    bottom: 24px; right: 24px;
+    z-index: 9990;
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 8px 20px 8px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    background: var(--bg-elev);
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 12px; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.45);
+    transition: transform 0.2s var(--ease-out), border-color 0.2s, background 0.2s;
+}
+.agent-launcher:hover {
+    transform: translateY(-2px);
+    border-color: var(--ink-dim);
+}
+.agent-launcher.panel-open { opacity: 0; pointer-events: none; }
+
+/* Periodic attention nudges (random one fires while idle) */
+.agent-launcher.nudge-bounce { animation: lnBounce 1s var(--ease-out); }
+@keyframes lnBounce {
+    0%, 100% { transform: translateY(0); }
+    25% { transform: translateY(-11px); }
+    45% { transform: translateY(0); }
+    62% { transform: translateY(-5px); }
+    80% { transform: translateY(0); }
+}
+.agent-launcher.nudge-wiggle { animation: lnWiggle 0.85s ease-in-out; }
+@keyframes lnWiggle {
+    0%, 100% { transform: rotate(0); }
+    20% { transform: rotate(-6deg); }
+    40% { transform: rotate(5deg); }
+    60% { transform: rotate(-4deg); }
+    80% { transform: rotate(3deg); }
+}
+.agent-launcher.nudge-pop { animation: lnPop 0.7s var(--ease-out); }
+@keyframes lnPop {
+    0%, 100% { transform: scale(1); }
+    40% { transform: scale(1.13); }
+    70% { transform: scale(0.97); }
+}
+.agent-launcher.nudge-swing { animation: lnSwing 1s ease-in-out; transform-origin: bottom right; }
+@keyframes lnSwing {
+    0%, 100% { transform: rotate(0); }
+    25% { transform: rotate(7deg); }
+    55% { transform: rotate(-5deg); }
+    80% { transform: rotate(3deg); }
+}
+/* A quick attention ring that radiates out with the nudge */
+.agent-launcher::after {
+    content: '';
+    position: absolute; inset: -3px;
+    border-radius: 999px;
+    border: 1.5px solid var(--ok);
+    opacity: 0;
+    pointer-events: none;
+}
+.agent-launcher.nudging::after { animation: lnRing 1s var(--ease-out); }
+@keyframes lnRing {
+    0% { opacity: 0.55; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.18); }
+}
+
+.agent-panel {
+    position: fixed;
+    bottom: 24px; right: 24px;
+    z-index: 9991;
+    width: min(390px, calc(100vw - 32px));
+    height: min(560px, calc(100vh - 48px));
+    display: flex; flex-direction: column;
+    background: var(--bg-elev);
+    border: 1px solid var(--line-strong);
+    border-radius: 18px;
+    box-shadow: 0 30px 90px rgba(0,0,0,0.6);
+    overflow: hidden;
+    animation: agentIn 0.35s var(--ease-out);
+}
+.agent-panel[hidden] { display: none; }
+@keyframes agentIn {
+    from { opacity: 0; transform: translateY(16px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.agent-head {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--line);
+    flex-shrink: 0;
+}
+/* Animated cartoon avatar */
+.agent-face {
+    position: relative;
+    width: 40px; height: 40px;
+    flex-shrink: 0;
+    display: inline-block;
+}
+.agent-face-lg { width: 52px; height: 52px; }
+.agent-svg-slot { display: block; width: 100%; height: 100%; }
+.agent-face-img {
+    width: 100%; height: 100%;
+    display: block;
+    border-radius: 50%;
+    background: #15803d;
+    animation: avatarBob 4.5s ease-in-out infinite;
+    transition: transform 0.3s var(--ease-out);
+    transform-origin: 50% 85%;
+}
+@keyframes avatarBob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-1.5px); }
+}
+.agent-launcher:hover .agent-face-img {
+    animation: none;
+    transform: rotate(-7deg) scale(1.08);
+}
+.agent-face-img.thinking {
+    animation: avatarThink 1s ease-in-out infinite;
+}
+@keyframes avatarThink {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-4deg); }
+    75% { transform: rotate(4deg); }
+}
+.agent-face-img.talking {
+    animation: avatarTalk 0.55s ease-in-out infinite;
+}
+@keyframes avatarTalk {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(1.2px) scale(1.03, 0.97); }
+}
+.agent-online {
+    position: absolute;
+    right: -1px; bottom: -1px;
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: var(--ok);
+    border: 2px solid var(--bg-elev);
+}
+.agent-head-text { flex: 1; min-width: 0; }
+.agent-name {
+    font-size: 14.5px; font-weight: 600; color: var(--ink);
+}
+.agent-sub {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--ink-dim);
+    letter-spacing: 0.03em;
+}
+.agent-sub a { color: var(--ink-muted); }
+.agent-sub a:hover { color: var(--accent-ink); }
+.agent-lang {
+    background: none;
+    border: 1px solid var(--line-strong);
+    border-radius: 7px;
+    color: var(--ink-dim);
+    font-family: var(--mono);
+    font-size: 11px; font-weight: 600;
+    padding: 4px 8px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: color 0.2s, border-color 0.2s;
+}
+.agent-lang:hover { color: var(--ink); border-color: var(--ink-dim); }
+.agent-close {
+    background: none; border: none;
+    font-size: 24px; line-height: 1;
+    color: var(--ink-dim);
+    cursor: pointer; padding: 4px 6px;
+}
+.agent-close:hover { color: var(--ink); }
+
+.agent-msgs {
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px 16px 8px;
+    display: flex; flex-direction: column; gap: 12px;
+}
+.agent-msg {
+    max-width: 85%;
+    font-size: 14px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+}
+.agent-msg.from-ai {
+    color: var(--ink-muted);
+    align-self: flex-start;
+}
+.agent-msg.from-user {
+    background: var(--ink);
+    color: #111;
+    padding: 9px 14px;
+    border-radius: 14px 14px 4px 14px;
+    align-self: flex-end;
+    font-weight: 500;
+}
+.agent-msg a { color: var(--accent, #a78bfa); text-decoration: underline; text-underline-offset: 3px;
+    text-decoration-thickness: 1px; word-break: break-word; unicode-bidi: isolate; direction: ltr; }
+.agent-msg.from-user a { color: #fff; text-decoration-color: rgba(255,255,255,.55); }
+.agent-msg.thinking { color: var(--ink-dim); letter-spacing: 3px; }
+
+/* Inline lead-capture form inside the chat */
+.agent-lead {
+    align-self: stretch;
+    display: flex; flex-direction: column; gap: 8px;
+    padding: 14px;
+    border: 1px solid rgba(138,123,255,0.3);
+    border-radius: 14px;
+    background: var(--bg-card);
+}
+.agent-lead input {
+    background: transparent;
+    border: 1px solid var(--line-strong);
+    border-radius: 9px;
+    padding: 10px 12px;
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 13.5px;
+    outline: none;
+    transition: border-color 0.2s;
+}
+.agent-lead input:focus { border-color: var(--accent); }
+.agent-lead input::placeholder { color: var(--ink-dim); }
+.agent-lead-send {
+    background: var(--ink);
+    color: #111;
+    border: none;
+    border-radius: 999px;
+    padding: 10px 16px;
+    font-family: var(--sans);
+    font-size: 13.5px; font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s var(--ease-out), background 0.2s;
+}
+.agent-lead-send:hover { background: #fff; transform: translateY(-1px); }
+.agent-lead-send:disabled { opacity: 0.5; cursor: default; transform: none; }
+html[data-theme="light"] .agent-lead-send { background: var(--ink); color: #faf9f7; }
+html[data-theme="light"] .agent-lead-send:hover { background: #000; }
+
+.agent-starters {
+    display: flex; flex-direction: column; gap: 8px;
+    padding: 8px 16px 12px;
+    flex-shrink: 0;
+}
+.agent-chip {
+    background: transparent;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+}
+.agent-chip:hover { border-color: var(--ink-dim); color: var(--ink); }
+
+/* Speaker button under each AI reply */
+.agent-msg-tools {
+    align-self: flex-start;
+    margin-top: -4px;
+}
+.agent-speak {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    border: 1px solid var(--line-strong);
+    background: transparent;
+    color: var(--ink-dim);
+    cursor: pointer;
+    transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+.agent-speak:hover { color: var(--ink); border-color: var(--ink-dim); }
+.agent-speak.speaking {
+    color: var(--ok);
+    border-color: rgba(74,222,128,0.5);
+    animation: speakPulse 1.4s ease-in-out infinite;
+}
+@keyframes speakPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(74,222,128,0.25); }
+    50% { box-shadow: 0 0 0 4px rgba(74,222,128,0); }
+}
+
+.agent-form {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 14px;
+    border-top: 1px solid var(--line);
+    flex-shrink: 0;
+}
+.agent-privacy {
+    margin: -4px 0 0; padding: 0 16px 10px;
+    font-size: 11px; line-height: 1.4; color: var(--ink-dim);
+    flex-shrink: 0;
+}
+.agent-mic {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--line-strong);
+    background: transparent;
+    color: var(--ink-muted);
+    cursor: pointer;
+    flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+.agent-mic:hover { color: var(--ink); border-color: var(--ink-dim); }
+.agent-mic.listening {
+    color: #fff;
+    background: #e5484d;
+    border-color: #e5484d;
+    animation: micPulse 1.2s ease-in-out infinite;
+}
+@keyframes micPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(229,72,77,0.4); }
+    50% { box-shadow: 0 0 0 6px rgba(229,72,77,0); }
+}
+.agent-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 14px;
+}
+.agent-input::placeholder { color: var(--ink-dim); }
+.agent-send {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: none;
+    background: var(--ink);
+    color: #111;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: transform 0.2s var(--ease-out), background 0.2s, box-shadow 0.2s;
+}
+.agent-send svg { display: block; }
+.agent-send:hover { background: #fff; transform: translateY(-1px); box-shadow: 0 4px 14px rgba(237,237,234,0.18); }
+.agent-send:active { transform: translateY(0) scale(0.94); }
+.agent-send:disabled { opacity: 0.4; cursor: default; transform: none; box-shadow: none; }
+
+@media (max-width: 640px) {
+    /* Avatar-only launcher on phones: no collision with the scroll hint */
+    .agent-launcher { bottom: 18px; right: 16px; padding: 7px; border-radius: 50%; }
+    .agent-launcher .agent-launcher-label { display: none; }
+    .agent-launcher .agent-face { width: 48px; height: 48px; }
+    .agent-panel {
+        bottom: 0; right: 0; left: 0;
+        width: 100vw;
+        height: min(85vh, 640px);
+        border-radius: 18px 18px 0 0;
+        border-left: none; border-right: none; border-bottom: none;
+    }
+}
+
+html[data-theme="light"] .agent-launcher { box-shadow: 0 12px 36px rgba(23,23,28,0.16); }
+html[data-theme="light"] .agent-panel { box-shadow: 0 30px 80px rgba(23,23,28,0.25); }
+html[data-theme="light"] .agent-msg.from-user { background: var(--ink); color: #faf9f7; }
+html[data-theme="light"] .agent-send { background: var(--ink); color: #faf9f7; }
+html[data-theme="light"] .agent-send:hover { background: #000; }
+
+/* ── Shrikar's Assistant spotlight: when the agent points at an element ── */
+.agent-spotlight {
+    position: relative;
+    border-radius: 14px;
+    animation: agentSpotlight 2.8s ease-out;
+    scroll-margin: 120px;
+}
+@keyframes agentSpotlight {
+    0% { box-shadow: 0 0 0 0 rgba(138,123,255,0); }
+    12% { box-shadow: 0 0 0 3px rgba(138,123,255,0.9), 0 0 34px 6px rgba(138,123,255,0.45); }
+    55% { box-shadow: 0 0 0 3px rgba(138,123,255,0.55), 0 0 26px 4px rgba(138,123,255,0.3); }
+    100% { box-shadow: 0 0 0 0 rgba(138,123,255,0); }
+}
+html[data-theme="light"] .agent-spotlight { animation: agentSpotlightLight 2.8s ease-out; }
+@keyframes agentSpotlightLight {
+    0% { box-shadow: 0 0 0 0 rgba(91,77,224,0); }
+    12% { box-shadow: 0 0 0 3px rgba(91,77,224,0.8), 0 0 30px 5px rgba(91,77,224,0.35); }
+    55% { box-shadow: 0 0 0 3px rgba(91,77,224,0.5), 0 0 22px 3px rgba(91,77,224,0.22); }
+    100% { box-shadow: 0 0 0 0 rgba(91,77,224,0); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .agent-spotlight { animation: none; box-shadow: 0 0 0 3px rgba(138,123,255,0.7); }
+}
+
+/* Failed chat requests */
+.agent-msg.failed { border-color: var(--line-strong, #444); }
+.agent-retry { display: inline-flex; margin: 8px 0 0 6px; padding: 4px 10px; cursor: pointer; }
