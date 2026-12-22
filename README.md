@@ -1,34 +1,82 @@
-# Shrikar Bende Portfolio
+# Shrikar Bende | Portfolio
 
-A static portfolio adapted from the supplied layout. Open the folder with a local HTTP server, for example `python -m http.server 8000`, then visit `http://localhost:8000/`.
+I build AI tools designed to be trusted in production.
 
-## Media
-Replace the SVG files in `images/` with your artwork, or update the corresponding image src attributes to use JPG, PNG or WebP.
+A responsive personal portfolio featuring selected projects, research publications, certifications, an interactive CV, and a portfolio assistant.
 
-- `images/portrait.svg`
-- `images/cyberguard-x.svg`
-- `images/bail-intelligence.svg`
-- `images/echovision.svg`
+**Live site:** [shrikarbende.vercel.app](https://shrikarbende.vercel.app/)
 
-Project pages live in `work/`. The resume download is `Shrikar_CV.pdf`.
+## Features
+
+- Animated homepage with project previews and a personal portrait
+- Project case studies with repository links and editorial layouts
+- Research and credential pages with reading progress
+- Interactive CV with project previews, print support, and PDF download
+- Floating portfolio assistant with quick prompts, retry handling, and English voice controls where supported
+- Light and dark themes, responsive layouts, and page transitions
+
+## Selected projects
+
+| Project | Details |
+| --- | --- |
+| CyberGuard X |   [GitHub](https://github.com/ShrikarBende/CyberGuard-X) |
+| AI-Based Bail Decision Intelligence System |  [GitHub](https://github.com/ShrikarBende/AI-Based-Bail-Decision-Intelligence-Systems-for-Indian-High-Courts) |
+| Echo Vision | [GitHub](https://github.com/ShrikarBende/Intelligent-Ultrasonic-Glasses-for-Enhanced-Blind-Navigation) · [IEEE Xplore](https://ieeexplore.ieee.org/document/11323794) |
+
+## Project structure
+
+```text
+index.html             Homepage
+style.css              Shared homepage styles
+main.js                Homepage interactions
+intro.js               Intro animation
+agent.js               Portfolio assistant interface
+api/chat.js            Vercel chat function
+cv/                    Interactive CV and media
+work/                  Project pages
+writing/               Publications and credentials
+css/                   Shared case study and assistant styles
+js/                    Page transitions and case study interactions
+images/                Portrait and project artwork
+fonts/                 Local font files
+media/                 Audio assets
+Shrikar_CV.pdf         Downloadable resume
+```
+
+## Local preview
+
+From the repository folder, start a static preview with Python:
+
+```powershell
+python -m http.server 8000
+```
+
+Open [localhost:8000](http://localhost:8000/). A static server serves the pages and media. Chat replies require the serverless route.
+
+To preview with the Vercel function, use the Vercel CLI:
+
+```powershell
+vercel dev
+```
+
+Open the local URL printed by the CLI. The chat function uses the configured `GEMINI_API_KEY` environment variable.
 
 ## Deployment
-The SEO files assume `https://shrikarbende.github.io/`. Update CNAME, robots.txt and sitemap.xml for your actual deployment. For a GitHub Pages default github.io address, remove CNAME; it is only needed for a custom domain.
 
-Project detail links lead to local pages. Repository-specific URLs and publication or certificate URLs were not supplied, so the site does not invent them.
+The site is deployed on Vercel. Changes pushed to the connected `main` branch can trigger a deployment.
 
+The current `CNAME`, `robots.txt`, and `sitemap.xml` reference `shrikarbende.github.io`. Update the relevant SEO URLs if the Vercel address is your preferred public domain.
 
-## Shared interactions and media
+## Media and resume
 
-All HTML pages load `agent.js` and `js/pen-transition.js`. The home page loads the intro, live portrait, sound-reactive score and main interaction controller. The CV loads its turntable, hover previews and stat cubes. Work pages use the case-study controller, and research pages use the writing controller.
+- Homepage portrait: `images/shrikar-portrait.webp`
+- Project covers: `images/cyberguard-x.svg`, `images/bail-intelligence.svg`, `images/echovision.svg`
+- CV previews: `cv/clips/cyberguard-x.webm`, `cv/clips/bail-intelligence.webm`, `cv/clips/echovision.webm`
+- CV turntable frames: `cv/turntable/`
+- Resume download: `Shrikar_CV.pdf`
 
-The included media are generated placeholders. To personalize them, replace these files or update the corresponding paths.
+## Contact
 
-- `images/portrait.svg` — square About portrait
-- `images/portrait-face.svg` and `images/portrait-face-mask.svg` — 25 × 14 pose sheet and soft face mask for the live portrait
-- `images/cyberguard-x.svg`, `images/bail-intelligence.svg`, `images/echovision.svg` — project screenshots
-- `cv/clips/cyberguard-x.webm`, `cv/clips/bail-intelligence.webm`, `cv/clips/echovision.webm` — hover clips, with matching .jpg posters
-- `cv/turntable/frame-*.svg` — CV portrait turntable frames
-- `media/ambient.m4a` — optional locally generated ambient score
-
-The live portrait requires a matching pose sheet and mask for your photo. The original owner's portrait, clips and audio were intentionally excluded. The chat route `/api/chat` still needs a deployed backend to return replies. Local file previews cannot serve that route.
+- Email: [shrikarbende@gmail.com](mailto:shrikarbende@gmail.com)
+- [GitHub](https://github.com/ShrikarBende)
+- [LinkedIn](https://linkedin.com/in/shrikar-bende)
