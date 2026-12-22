@@ -5,7 +5,6 @@
     var messages = [];
     var busy = false;
     var opened = false;
-    var language = 'en';
     var recognition = null;
     var speakingButton = null;
     var starters = [
@@ -63,20 +62,7 @@
     panel.querySelector('.agent-privacy').textContent = 'AI responses may contain mistakes.';
     launcher.setAttribute('aria-expanded', 'false');
 
-    // The drawer's optional language and voice controls use browser capabilities.
-    var lang = document.createElement('button');
-    lang.type = 'button';
-    lang.className = 'agent-lang';
-    lang.textContent = 'HE';
-    lang.setAttribute('aria-label', 'Switch to Hebrew');
-    panel.querySelector('.agent-close').before(lang);
-    lang.addEventListener('click', function () {
-        language = language === 'en' ? 'he' : 'en';
-        lang.textContent = language === 'en' ? 'HE' : 'EN';
-        lang.setAttribute('aria-label', language === 'en' ? 'Switch to Hebrew' : 'Switch to English');
-        inputEl.placeholder = language === 'en' ? 'Ask about Shrikar’s work…' : 'שאלו על העבודה של שריקר…';
-        inputEl.dir = language === 'en' ? 'ltr' : 'rtl';
-    });
+    // Optional voice controls use browser speech capabilities.
     var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (SpeechRecognition) {
         var mic = document.createElement('button');
@@ -89,7 +75,7 @@
         mic.addEventListener('click', function () {
             if (recognition) { recognition.stop(); return; }
             recognition = new SpeechRecognition();
-            recognition.lang = language === 'he' ? 'he-IL' : 'en-IN';
+            recognition.lang = 'en-IN';
             recognition.interimResults = false;
             recognition.onresult = function (e) {
                 var transcript = e.results[0][0].transcript;
@@ -153,7 +139,7 @@
                     part = part.replace(/\[\[[^\]]*\]\]/g, '').trim();
                     if (!part) continue;
                     var utterance = new SpeechSynthesisUtterance(part);
-                    utterance.lang = language === 'he' ? 'he-IL' : 'en-IN';
+                    utterance.lang = 'en-IN';
                     utterance.onend = next;
                     utterance.onerror = finish;
                     window.speechSynthesis.speak(utterance);
