@@ -403,3 +403,13 @@ img, video { display: block; max-width: 100%; }
     .reveal { opacity: 1 !important; transform: none !important; }
     html { scroll-behavior: auto; }
 }
+
+/* Project resource links */
+.cs-project-links { border-block: 1px solid var(--line); padding: 18px 0; }
+.cs-project-links__inner { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.cs-project-links__inner .section-label { margin: 0 8px 0 0; }
+.cs-project-link { display: inline-flex; align-items: center; border: 1px solid var(--line-strong, var(--line));
+  border-radius: 8px; padding: 8px 13px; font: 12px var(--mono); color: var(--ink);
+  transition: color .2s, border-color .2s; }
+.cs-project-link:hover { color: var(--accent-ink, var(--ink)); border-color: currentColor; text-decoration: none; }
+.cs-project-link:focus-visible { outline: 2px solid var(--accent, #8a7bff); outline-offset: 3px; }
